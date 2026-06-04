@@ -1,0 +1,122 @@
+table fato_bolsa_familia
+	lineageTag: 68783ab3-9a60-44d9-ad33-bbd55efb377b
+
+	column 'MÊS COMPETÊNCIA'
+		dataType: int64
+		formatString: 0
+		lineageTag: f6df0db7-db9a-4ef9-968e-7765a9bc46e1
+		summarizeBy: sum
+		sourceColumn: MÊS COMPETÊNCIA
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'MÊS COMPETÊNCIA - Copiar'
+		dataType: string
+		lineageTag: 6211ca79-313b-4d5b-8c76-bcafce7c1e77
+		summarizeBy: none
+		sourceColumn: MÊS COMPETÊNCIA - Copiar
+
+		annotation SummarizationSetBy = Automatic
+
+	column UF
+		dataType: string
+		lineageTag: 220ef31a-e44a-4523-888b-a33a0b23208b
+		summarizeBy: none
+		sourceColumn: UF
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'CÓDIGO MUNICÍPIO SIAFI'
+		dataType: int64
+		formatString: 0
+		lineageTag: 1abcbf19-43bf-4ae0-a8b3-d3d9001b0f5d
+		summarizeBy: sum
+		sourceColumn: CÓDIGO MUNICÍPIO SIAFI
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'NOME MUNICÍPIO'
+		dataType: string
+		lineageTag: 92406890-0b83-4149-8c3d-288afcc20cbd
+		summarizeBy: none
+		sourceColumn: NOME MUNICÍPIO
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'CPF FAVORECIDO'
+		dataType: string
+		lineageTag: b079f9bb-908e-47ef-b264-9a7c84240af7
+		summarizeBy: none
+		sourceColumn: CPF FAVORECIDO
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'NIS FAVORECIDO'
+		dataType: int64
+		formatString: 0
+		lineageTag: e1718e7f-97bd-4458-8cd4-81470ca211aa
+		summarizeBy: sum
+		sourceColumn: NIS FAVORECIDO
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'NOME FAVORECIDO'
+		dataType: string
+		lineageTag: c8dd27b9-60fb-48bb-a327-3876a871054c
+		summarizeBy: none
+		sourceColumn: NOME FAVORECIDO
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'VALOR PARCELA'
+		dataType: decimal
+		formatString: "R$"\ #,0.###############;-"R$"\ #,0.###############;"R$"\ #,0.###############
+		lineageTag: 0fdf4874-be40-41e3-bd97-0972dc1359fa
+		summarizeBy: sum
+		sourceColumn: VALOR PARCELA
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"currencyCulture":"pt-BR"}
+
+	column ANO
+		dataType: string
+		lineageTag: 86833b92-786a-4b4f-861f-498da4766f60
+		summarizeBy: none
+		sourceColumn: ANO
+
+		annotation SummarizationSetBy = Automatic
+
+	column MES
+		dataType: string
+		lineageTag: 2c42e967-6cf1-4de4-aa9e-0d2d480ad66b
+		summarizeBy: none
+		sourceColumn: MES
+
+		annotation SummarizationSetBy = Automatic
+
+	partition fato_bolsa_familia = m
+		mode: import
+		source =
+				let
+				    Fonte = Csv.Document(File.Contents("C:\Users\catiu\Downloads\amostra_bolsa - Copia (2).csv"),[Delimiter=",", Columns=8, Encoding=65001, QuoteStyle=QuoteStyle.None]),
+				    #"Cabeçalhos Promovidos" = Table.PromoteHeaders(Fonte, [PromoteAllScalars=true]),
+				    #"Tipo Alterado" = Table.TransformColumnTypes(#"Cabeçalhos Promovidos",{{"MÊS COMPETÊNCIA", Int64.Type}, {"UF", type text}, {"CÓDIGO MUNICÍPIO SIAFI", Int64.Type}, {"NOME MUNICÍPIO", type text}, {"CPF FAVORECIDO", type text}, {"NIS FAVORECIDO", Int64.Type}, {"NOME FAVORECIDO", type text}, {"VALOR PARCELA", Currency.Type}}),
+				    #"Coluna Duplicada" = Table.DuplicateColumn(#"Tipo Alterado", "MÊS COMPETÊNCIA", "MÊS COMPETÊNCIA - Copiar"),
+				    #"Colunas Reordenadas" = Table.ReorderColumns(#"Coluna Duplicada",{"MÊS COMPETÊNCIA", "MÊS COMPETÊNCIA - Copiar", "UF", "CÓDIGO MUNICÍPIO SIAFI", "NOME MUNICÍPIO", "CPF FAVORECIDO", "NIS FAVORECIDO", "NOME FAVORECIDO", "VALOR PARCELA"}),
+				    #"Tipo Alterado1" = Table.TransformColumnTypes(#"Colunas Reordenadas",{{"MÊS COMPETÊNCIA - Copiar", type text}}),
+				    #"Primeiros Caracteres Inseridos" = Table.AddColumn(#"Tipo Alterado1", "Primeiros caracteres", each Text.Start([#"MÊS COMPETÊNCIA - Copiar"], 4), type text),
+				    #"Colunas Renomeadas" = Table.RenameColumns(#"Primeiros Caracteres Inseridos",{{"Primeiros caracteres", "ANO"}}),
+				    #"Coluna Duplicada1" = Table.DuplicateColumn(#"Colunas Renomeadas", "MÊS COMPETÊNCIA", "MÊS COMPETÊNCIA - Copiar.1"),
+				    #"Últimos caracteres inseridos" = Table.AddColumn(#"Coluna Duplicada1", "Últimos caracteres", each Text.End(Text.From([#"MÊS COMPETÊNCIA - Copiar.1"], "pt-BR"), 2), type text),
+				    #"Colunas Removidas" = Table.RemoveColumns(#"Últimos caracteres inseridos",{"Últimos caracteres"}),
+				    #"Colunas Renomeadas1" = Table.RenameColumns(#"Colunas Removidas",{{"MÊS COMPETÊNCIA - Copiar.1", "MES"}}),
+				    #"Primeiros caracteres extraídos" = Table.TransformColumns(#"Colunas Renomeadas1", {{"ANO", each Text.Start(_, 4), type text}}),
+				    #"Últimos caracteres extraídos" = Table.TransformColumns(#"Primeiros caracteres extraídos", {{"MES", each Text.End(Text.From(_, "pt-BR"), 2), type text}})
+				in
+				    #"Últimos caracteres extraídos"
+
+	annotation PBI_NavigationStepName = Navegação
+
+	annotation PBI_ResultType = Table
+

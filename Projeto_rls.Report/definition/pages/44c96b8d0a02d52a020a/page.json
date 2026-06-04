@@ -1,0 +1,8 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/page/2.1.0/schema.json",
+  "name": "44c96b8d0a02d52a020a",
+  "displayName": "Detalhes Regionais.",
+  "displayOption": "FitToPage",
+  "height": 720,
+  "width": 1280
+}

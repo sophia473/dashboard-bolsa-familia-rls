@@ -1,0 +1,74 @@
+{
+  "version": "1.1.0",
+  "diagrams": [
+    {
+      "ordinal": 0,
+      "scrollPosition": {
+        "x": 0,
+        "y": 0
+      },
+      "nodes": [
+        {
+          "location": {
+            "x": 50,
+            "y": 36
+          },
+          "nodeIndex": "dim_regioes",
+          "nodeLineageTag": "79087f51-980f-417e-9bb7-49987640dfff",
+          "size": {
+            "height": 128,
+            "width": 234
+          },
+          "zIndex": 1
+        },
+        {
+          "location": {
+            "x": 592,
+            "y": 0
+          },
+          "nodeIndex": "dim_usuarios_rls",
+          "nodeLineageTag": "0af129f1-81c8-4cf8-a96f-703c946581e0",
+          "size": {
+            "height": 153,
+            "width": 234
+          },
+          "zIndex": 3
+        },
+        {
+          "location": {
+            "x": 324,
+            "y": 147
+          },
+          "nodeIndex": "fato_bolsa_familia",
+          "nodeLineageTag": "68783ab3-9a60-44d9-ad33-bbd55efb377b",
+          "size": {
+            "height": 300,
+            "width": 242
+          },
+          "zIndex": 2
+        },
+        {
+          "location": {
+            "x": 826,
+            "y": 171.5
+          },
+          "nodeIndex": "Tabela_Medidas",
+          "nodeLineageTag": "4ce74ca9-c061-4147-86b5-d64c4fddec64",
+          "size": {
+            "height": 104,
+            "width": 234
+          },
+          "zIndex": 0
+        }
+      ],
+      "name": "Todas as tabelas",
+      "zoomValue": 100,
+      "pinKeyFieldsToTop": false,
+      "showExtraHeaderInfo": false,
+      "hideKeyFieldsWhenCollapsed": false,
+      "tablesLocked": false
+    }
+  ],
+  "selectedDiagram": "Todas as tabelas",
+  "defaultDiagram": "Todas as tabelas"
+}

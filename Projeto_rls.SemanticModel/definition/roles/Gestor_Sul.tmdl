@@ -1,0 +1,7 @@
+role Gestor_Sul
+	modelPermission: read
+
+	tablePermission dim_regioes = [Regiao] == "Sul"
+
+	annotation PBI_Id = 66a311b9a7d34858879e70fad93f4df4
+

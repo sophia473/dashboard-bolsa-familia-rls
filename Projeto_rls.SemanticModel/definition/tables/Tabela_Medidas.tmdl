@@ -1,0 +1,70 @@
+table Tabela_Medidas
+	lineageTag: 4ce74ca9-c061-4147-86b5-d64c4fddec64
+
+	measure 'Total Repasses' = SUM(fato_bolsa_familia[VALOR PARCELA])
+		formatString: "R$"\ #,0.###############;-"R$"\ #,0.###############;"R$"\ #,0.###############
+		lineageTag: ae8c400e-294a-4f74-b8d4-58f003bcab7d
+
+		annotation PBI_FormatHint = {"currencyCulture":"pt-BR"}
+
+	measure 'Total Beneficiarios' = DISTINCTCOUNT(fato_bolsa_familia[NIS FAVORECIDO])
+		formatString: 0
+		lineageTag: 5060f6a9-6fa7-4c88-b0ef-c0267669ea38
+
+	measure 'Ticket Medio' = DIVIDE([Total Repasses], [Total Beneficiarios])
+		formatString: "R$"\ #,0.###############;-"R$"\ #,0.###############;"R$"\ #,0.###############
+		lineageTag: a1326b28-39d4-4ecf-a2ba-f7ec8c9c8eae
+
+		annotation PBI_FormatHint = {"currencyCulture":"pt-BR"}
+
+	measure 'Total Municipios' = DISTINCTCOUNT(fato_bolsa_familia[CÓDIGO MUNICÍPIO SIAFI])
+		formatString: 0
+		lineageTag: 6b5599c9-7988-48a6-8657-4780c0670cf9
+
+	measure 'Mes Competencia' =
+			
+			MAX(fato_bolsa_familia[MÊS COMPETÊNCIA])
+		formatString: 0
+		lineageTag: 38a5ed91-ce2f-4514-91e6-e894b8427d60
+
+	measure 'Mes Competencia Texto' =
+			
+			FORMAT(
+			    DATE(
+			        INT(LEFT(MAX(fato_bolsa_familia[MÊS COMPETÊNCIA]),4)),
+			        INT(RIGHT(MAX(fato_bolsa_familia[MÊS COMPETÊNCIA]),2)),
+			        1
+			    ),
+			    "mmmm/yyyy"
+			)
+		lineageTag: a99a05d4-da16-4c44-8b8b-92ab9e537149
+
+	measure Regiao_Lider =
+			
+			VAR TabelaRegioes =
+			    SUMMARIZE(
+			        fato_bolsa_familia,
+			        dim_regioes[REGIAO],
+			        "TotalRepasse", SUM(fato_bolsa_familia[VALOR PARCELA])
+			    )
+			RETURN
+			    MAXX(
+			        TOPN(1, TabelaRegioes, [TotalRepasse], DESC),
+			        dim_regioes[REGIAO]
+			    )
+		lineageTag: 08132de2-8787-4535-9e76-1636f8c4ef23
+
+	partition Tabela_Medidas = m
+		mode: import
+		source =
+				let
+				    Fonte = Table.FromRows(Json.Document(Binary.Decompress(Binary.FromText("i44FAA==", BinaryEncoding.Base64), Compression.Deflate)), let _t = ((type nullable text) meta [Serialized.Text = true]) in type table [#"Coluna 1" = _t]),
+				    #"Tipo Alterado" = Table.TransformColumnTypes(Fonte,{{"Coluna 1", type text}}),
+				    #"Colunas Removidas" = Table.RemoveColumns(#"Tipo Alterado",{"Coluna 1"})
+				in
+				    #"Colunas Removidas"
+
+	annotation PBI_NavigationStepName = Navegação
+
+	annotation PBI_ResultType = Table
+

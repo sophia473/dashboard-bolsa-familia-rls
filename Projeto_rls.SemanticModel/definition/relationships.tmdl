@@ -1,0 +1,8 @@
+relationship AutoDetected_6e5052f7-eec4-425f-b563-583505ff9f46
+	fromColumn: fato_bolsa_familia.UF
+	toColumn: dim_regioes.UF
+
+relationship 239df2b6-a0e9-32fb-ed8f-aa6e49795bfa
+	fromColumn: dim_regioes.Regiao
+	toColumn: dim_usuarios_rls.regiao_permitida
+

@@ -1,0 +1,7 @@
+role Gestor_Norte
+	modelPermission: read
+
+	tablePermission dim_regioes = [Regiao] == "Norte"
+
+	annotation PBI_Id = 23daba96ac814c718ab53df2247f9ee9
+
